@@ -116,7 +116,7 @@ export function Dashboard({ projects }: DashboardProps) {
             />
 
             {/* Main Content */}
-            <main className="container mx-auto px-4 py-8 mx-4 lg:mx-10">
+            <main className="containerd mx-auto px-4 py-8 mx-4 lg:mx-10">
                 {viewMode === 'cards' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {sortedProjects.map((project, i) => (

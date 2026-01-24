@@ -1,46 +1,32 @@
-import { supabase } from '@/lib/supabase';
 import { Dashboard } from '@/components/Dashboard';
 import { Project } from '@/lib/types';
 import { cacheConfig } from '@/lib/config';
-import { unstable_cache } from 'next/cache';
 
 export const revalidate = cacheConfig.enabled ? cacheConfig.revalidate.projects : 0;
 
-async function getProjects() {
-  if (cacheConfig.enabled) {
-    const getCachedProjects = unstable_cache(
-      async () => {
-        const { data } = await supabase
-          .from('projects')
-          .select('*')
-          .eq('is_active', true)
-          .order('market_cap', { ascending: false })
-          .limit(200);
+// Fetch projects from API
+async function getProjects(): Promise<Project[]> {
+    try {
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+        const response = await fetch(`${baseUrl}/api/projects?limit=200`, {
+            next: { revalidate: cacheConfig.enabled ? cacheConfig.revalidate.projects : 0 }
+        });
 
-        return (data as Project[]) || [];
-      },
-      ['leaderboard-projects'],
-      {
-        revalidate: cacheConfig.revalidate.projects,
-        tags: ['leaderboard-projects']
-      }
-    );
-    return getCachedProjects();
-  } else {
-    // No caching - fetch directly
-    const { data } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('is_active', true)
-      .order('market_cap', { ascending: false })
-      .limit(200);
+        if (!response.ok) {
+            console.error('Error fetching projects from API:', response.statusText);
+            return [];
+        }
 
-    return (data as Project[]) || [];
-  }
+        const result = await response.json();
+        return result.success ? result.projects : [];
+    } catch (error) {
+        console.error('Error fetching projects:', error);
+        return [];
+    }
 }
 
 export default async function Home() {
-  const projects = await getProjects();
+    const projects = await getProjects();
 
-  return <Dashboard projects={projects} />;
+    return <Dashboard projects={projects} />;
 }

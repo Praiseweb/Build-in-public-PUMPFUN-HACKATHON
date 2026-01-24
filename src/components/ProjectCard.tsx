@@ -24,7 +24,7 @@ export function ProjectCard({ project, rank }: { project: Project; rank: number 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: rank * 0.05 }}
-            className="glass-card group relative overflow-hidden rounded-xl p-5 hover:border-lime-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-5px_var(--accent-glow)] cursor-pointer"
+            className="glass-card group relative overflow-hidden rounded-xl p-5 hover:border-lime-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-5px_var(--accent-glow)] cursor-pointer w-4d/10"
             onClick={handleCardClick}
         >
 

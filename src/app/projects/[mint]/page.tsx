@@ -107,75 +107,24 @@ async function getVoteCounts(projectId: string) {
     }
 }
 
-// Get total stats for StatsBar from all projects
+// Get total stats from API
 async function getTotalStats() {
-    if (cacheConfig.enabled) {
-        const getCachedStats = unstable_cache(
-            async () => {
-                const { data, error } = await supabase
-                    .from('projects')
-                    .select('market_cap, price_change_24h, name')
-                    .eq('is_active', true);
+    try {
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+        const response = await fetch(`${baseUrl}/api/stats`, {
+            next: { revalidate: cacheConfig.enabled ? cacheConfig.revalidate.projects : 0 }
+        });
 
-                if (error) {
-                    console.error('Error fetching total stats:', error);
-                    return { totalMarketCap: 0, topGainer: null, totalProjects: 0 };
-                }
-
-                const projects = data as Project[];
-                const totalMarketCap = projects.reduce((acc, p) => acc + (p.market_cap || 0), 0);
-                const topGainer = projects.reduce((best, p) => {
-                    if (!best || (p.price_change_24h || 0) > (best.price_change_24h || 0)) {
-                        return p;
-                    }
-                    return best;
-                }, null as Project | null);
-
-                return {
-                    totalMarketCap,
-                    topGainer: topGainer ? {
-                        name: topGainer.name,
-                        change: topGainer.price_change_24h || 0
-                    } : null,
-                    totalProjects: projects.length
-                };
-            },
-            ['total-stats'],
-            {
-                revalidate: cacheConfig.revalidate.projects,
-                tags: ['total-stats']
-            }
-        );
-        return getCachedStats();
-    } else {
-        // No caching - fetch directly
-        const { data, error } = await supabase
-            .from('projects')
-            .select('market_cap, price_change_24h, name')
-            .eq('is_active', true);
-
-        if (error) {
-            console.error('Error fetching total stats:', error);
+        if (!response.ok) {
+            console.error('Error fetching stats from API:', response.statusText);
             return { totalMarketCap: 0, topGainer: null, totalProjects: 0 };
         }
 
-        const projects = data as Project[];
-        const totalMarketCap = projects.reduce((acc, p) => acc + (p.market_cap || 0), 0);
-        const topGainer = projects.reduce((best, p) => {
-            if (!best || (p.price_change_24h || 0) > (best.price_change_24h || 0)) {
-                return p;
-            }
-            return best;
-        }, null as Project | null);
-
-        return {
-            totalMarketCap,
-            topGainer: topGainer ? {
-                name: topGainer.name,
-                change: topGainer.price_change_24h || 0
-            } : null,
-            totalProjects: projects.length
-        };
+        const result = await response.json();
+        return result.success ? result.data : { totalMarketCap: 0, topGainer: null, totalProjects: 0 };
+    } catch (error) {
+        console.error('Error fetching stats:', error);
+        return { totalMarketCap: 0, topGainer: null, totalProjects: 0 };
     }
 }
 
