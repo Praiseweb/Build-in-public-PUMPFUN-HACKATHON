@@ -22,7 +22,7 @@ export function FilterBar({ viewMode, setViewMode, sortBy, setSortBy, projectCou
     const [showSort, setShowSort] = useState(false);
 
     return (
-        <div className="sticky top-16 z-40 py-4 bg-[#0a0a0f]/90 backdrop-blur-xl border-b border-white/5">
+        <div className="sticky top-16 z-40 py-4 bg-[#0a0a0f]/90 backdrop-blur-xl border-b border-white/5 mx-4 lg:mx-10">
             <div className="container mx-auto px-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     {/* Left: Title & Count */}

@@ -19,8 +19,8 @@ const formatMoney = (val: number) => {
 
 export function StatsBar({ totalProjects, totalMarketCap, topGainer, lastUpdate }: StatsBarProps) {
     return (
-        <div className="border-b border-white/5 bg-gradient-to-r from-lime-500/5 via-transparent to-green-500/5">
-            <div className="container mx-auto px-4">
+        <div className="border-b border-white/5 bg-gradient-to-r from-lime-500/5 via-transparent to-green-500/5 ">
+            <div className="container mx-auto px-4 mx-4 lg:mx-10">
                 <div className="flex items-center gap-6 md:gap-12 py-3 overflow-x-auto scrollbar-hide">
                     {/* Live Indicator */}
                     <div className="flex items-center gap-2 shrink-0">

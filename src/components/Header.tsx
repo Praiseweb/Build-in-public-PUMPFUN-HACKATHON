@@ -9,7 +9,7 @@ export function Header() {
     const [searchQuery, setSearchQuery] = useState('');
 
     return (
-        <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0a0a0f]/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0a0a0f]/80 backdrop-blur-xl mx-4 lg:mx-10">
             <div className="container mx-auto px-4">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
@@ -27,11 +27,11 @@ export function Header() {
                         <Link href="/" className="text-sm text-gray-400 hover:text-white transition-colors">
                             Leaderboard
                         </Link>
-                        <Link href="#trending" className="text-sm text-gray-400 hover:text-white transition-colors">
-                            Trending
+                        <Link href="/projects" className="text-sm text-gray-400 hover:text-white transition-colors">
+                            Projects
                         </Link>
-                        <Link href="#submit" className="text-sm text-gray-400 hover:text-white transition-colors">
-                            Submit Project
+                        <Link href="/submit" className="text-sm text-gray-400 hover:text-white transition-colors">
+                            Submit Token
                         </Link>
                         <a
                             href="https://pump.fun"
@@ -97,11 +97,11 @@ export function Header() {
                             <Link href="/" className="px-4 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
                                 Leaderboard
                             </Link>
-                            <Link href="#trending" className="px-4 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                                Trending
+                            <Link href="/projects" className="px-4 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
+                                Projects
                             </Link>
-                            <Link href="#submit" className="px-4 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                                Submit Project
+                            <Link href="/submit" className="px-4 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
+                                Submit Token
                             </Link>
                         </nav>
                     </div>

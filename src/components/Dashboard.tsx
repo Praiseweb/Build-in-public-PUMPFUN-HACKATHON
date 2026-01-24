@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Project } from '@/lib/types';
+import Link from 'next/link';
 import { Header } from '@/components/Header';
 import { StatsBar } from '@/components/StatsBar';
 import { TrendingSection } from '@/components/TrendingSection';
@@ -12,6 +13,7 @@ import { Radar, Github, Twitter } from 'lucide-react';
 
 interface DashboardProps {
     projects: Project[];
+
 }
 
 export function Dashboard({ projects }: DashboardProps) {
@@ -57,11 +59,11 @@ export function Dashboard({ projects }: DashboardProps) {
             />
 
             {/* Hero Section */}
-            <section className="relative border-b border-white/5 overflow-hidden">
+            <section className="relative border-b border-white/5 overflow-hidden ">
                 <div className="absolute inset-0 bg-gradient-to-b from-lime-500/10 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
 
-                <div className="container mx-auto px-4 py-16 md:py-20 relative z-10">
+                <div className="container mx-auto px-4 py-16 md:py-20 relative z-10 mx-4 lg:mx-10">
                     <div className="max-w-3xl">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-500/10 border border-lime-500/20 text-lime-300 text-xs font-mono mb-6">
                             <span className="relative flex h-2 w-2">
@@ -90,12 +92,12 @@ export function Dashboard({ projects }: DashboardProps) {
                             >
                                 Explore Projects →
                             </a>
-                            <a
-                                href="#submit"
+                            <Link
+                                href="/submit"
                                 className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold rounded-lg transition-all"
                             >
-                                Submit Your Project
-                            </a>
+                                Submit Your Token
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -114,7 +116,7 @@ export function Dashboard({ projects }: DashboardProps) {
             />
 
             {/* Main Content */}
-            <main className="container mx-auto px-4 py-8">
+            <main className="container mx-auto px-4 py-8 mx-4 lg:mx-10">
                 {viewMode === 'cards' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {sortedProjects.map((project, i) => (
@@ -137,7 +139,7 @@ export function Dashboard({ projects }: DashboardProps) {
             </main>
 
             {/* Footer */}
-            <footer className="border-t border-white/5 py-12 mt-12">
+            <footer className="border-t border-white/5 py-12 mt-12 mx-4 lg:mx-10">
                 <div className="container mx-auto px-4">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                         <div className="flex items-center gap-2">

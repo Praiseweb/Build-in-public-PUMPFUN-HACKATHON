@@ -22,7 +22,7 @@ export function TrendingSection({ projects }: TrendingSectionProps) {
     if (trending.length === 0) return null;
 
     return (
-        <section id="trending" className="py-8 border-b border-white/5">
+        <section id="trending" className="py-8 border-b border-white/5 mx-4 lg:mx-10">
             <div className="container mx-auto px-4">
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
