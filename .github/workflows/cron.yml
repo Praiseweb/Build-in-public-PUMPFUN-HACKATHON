@@ -1,0 +1,14 @@
+name: Auto-Hunt Cron
+on:
+  schedule:
+    - cron: '*/15 * * * *' # Run every 15 minutes
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Pump Radar Hunt
+        run: |
+          curl -X GET ${{ secrets.NEXT_PUBLIC_APP_URL }}/api/cron/hunt \
+          -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
