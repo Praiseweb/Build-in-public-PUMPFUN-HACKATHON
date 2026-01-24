@@ -57,14 +57,14 @@ export function Header() {
 
                         <div className="flex items-center gap-2">
                             <a
-                                href="https://twitter.com"
+                                href="https://x.com/praisefad"
                                 target="_blank"
                                 className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                             >
                                 <Twitter size={18} />
                             </a>
                             <a
-                                href="https://github.com"
+                                href="https://github.com/Praiseweb/Build-in-public-PUMPFUN-HACKATHON"
                                 target="_blank"
                                 className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                             >
