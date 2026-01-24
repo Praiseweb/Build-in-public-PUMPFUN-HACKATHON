@@ -5,15 +5,23 @@ const DEXSCREENER_API = 'https://api.dexscreener.com/latest/dex/search';
 // Search terms - Focused on BiP Hackathon specific keywords
 // REMOVED 'dev', 'builder', 'shipping' to avoid noise (e.g. BTC)
 const SEARCH_TERMS = [
-    'BiP',
-    'Hackathon',
+    'BiP Hackathon',
     'Build in Public',
     'BiP2025',
-    'pump.fun hackathon',
     'bags hackathon',
     'pump hackathon',
-    'pumphackathon',
-    'bip hackathon'
+    'bip hackathon',
+    'hackathon'
+];
+
+// Keywords to exclude spam
+const NEGATIVE_KEYWORDS = [
+    'bitcoin', 'btc', 'bnb', 'ethereum', 'eth', 'bsc', // Other chains
+    'pump.fun', 'pump fun', // Generic platform names defined as tokens
+    'test', 'testing', 'dev', // Test tokens
+    'pepe', 'doge', 'shib', // Generic memes
+    'trump', 'biden', // PolitiFi spam
+    'wif', 'hat' // Derivatives
 ];
 
 interface DexScreenerPair {
@@ -77,6 +85,18 @@ export class PumpHunter {
         }
     }
 
+    private isValidProject(name: string, symbol: string, description: string): boolean {
+        const text = `${name} ${symbol} ${description}`.toLowerCase();
+
+        // Check negative keywords
+        if (NEGATIVE_KEYWORDS.some(k => text.includes(k))) return false;
+
+        // Check for generic names
+        if (name.toLowerCase() === 'pump.fun' || symbol.toUpperCase() === 'PUMP') return false;
+
+        return true;
+    }
+
     /**
      * Fetches tokens from DexScreener matching our keywords
      */
@@ -100,27 +120,39 @@ export class PumpHunter {
                 for (const pair of pairs) {
                     // Filter for Solana only
                     if (pair.chainId !== 'solana') continue;
-                    solanaCount++;
+
+                    // Filter out very low liquidity (spam)
+                    if ((pair.liquidity?.usd || 0) < 100) continue;
 
                     // Skip if already found
                     if (allFound.has(pair.baseToken.address)) continue;
 
                     const mint = pair.baseToken.address;
 
+                    // Validate Name/Symbol immediately
+                    if (!this.isValidProject(pair.baseToken.name, pair.baseToken.symbol, '')) continue;
+
                     // Get richer metadata from token endpoint
                     const metadata = await this.fetchOnChainMetadata(mint);
+
+                    const image_url = metadata?.image || pair.info?.imageUrl || '';
+
+                    // CRITICAL: Filter out projects without an image (Low Quality)
+                    if (!image_url) continue;
 
                     // Use DexScreener search info as fallback
                     const description = metadata?.description ||
                         pair.info?.description ||
                         pair.info?.header ||
-                        `${pair.baseToken.name} - Solana token discovered in BiP Hackathon search.`;
-
-                    const image_url = metadata?.image ||
-                        pair.info?.imageUrl ||
                         '';
 
-                    // Extract socials from search result or metadata
+                    // Filter if description is empty or too short
+                    if (description.length < 10) continue;
+
+                    // Final Validation with full text
+                    if (!this.isValidProject(pair.baseToken.name, pair.baseToken.symbol, description)) continue;
+
+                    // Extract socials
                     let twitter = metadata?.twitter || null;
                     let telegram = metadata?.telegram || null;
                     let website = metadata?.website || null;
@@ -151,19 +183,20 @@ export class PumpHunter {
                     };
 
                     allFound.set(mint, project);
+                    solanaCount++;
 
-                    // Rate limit
+                    // Rate limit to avoid rate limiting
                     await new Promise(r => setTimeout(r, 100));
                 }
 
-                console.log(`   Found ${solanaCount} Solana tokens for "${term}"`);
+                console.log(`   Found ${solanaCount} Clean Solana tokens for "${term}"`);
             } catch (err) {
                 console.error(`Error searching ${term}:`, err);
             }
         }
 
         const results = Array.from(allFound.values());
-        console.log(`\n✅ Hunt Complete. Total Unique: ${results.length}`);
+        console.log(`\n✅ Hunt Complete. Total High Quality: ${results.length}`);
         return results;
     }
 }
