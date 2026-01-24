@@ -1,5 +1,5 @@
 export const cacheConfig = {
-  enabled: process.env.CACHE_ENABLED === 'false', // Set to 'false' in .env to disable caching
+  enabled: process.env.CACHE_ENABLED === 'true', // Set to 'false' in .env to disable caching
   revalidate: {
     projects: 120, // 2 minutes for projects
     votes: 60, // 1 minute for votes
