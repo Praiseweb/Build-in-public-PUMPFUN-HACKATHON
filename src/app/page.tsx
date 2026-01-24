@@ -1,28 +1,20 @@
 import { Dashboard } from '@/components/Dashboard';
+import { supabase } from '@/lib/supabase';
 import { Project } from '@/lib/types';
 import { cacheConfig } from '@/lib/config';
 
 export const revalidate = cacheConfig.enabled ? cacheConfig.revalidate.projects : 0;
 
-// Fetch projects from API
+// Direct DB Query for Server Component (Faster & More Reliable)
 async function getProjects(): Promise<Project[]> {
-    try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-        const response = await fetch(`${baseUrl}/api/projects?limit=200`, {
-            next: { revalidate: cacheConfig.enabled ? cacheConfig.revalidate.projects : 0 }
-        });
+    const { data } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('is_active', true)
+        .order('market_cap', { ascending: false })
+        .limit(200);
 
-        if (!response.ok) {
-            console.error('Error fetching projects from API:', response.statusText);
-            return [];
-        }
-
-        const result = await response.json();
-        return result.success ? result.projects : [];
-    } catch (error) {
-        console.error('Error fetching projects:', error);
-        return [];
-    }
+    return (data as Project[]) || [];
 }
 
 export default async function Home() {

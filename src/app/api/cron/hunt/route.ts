@@ -9,9 +9,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
     try {
-        // Optional: Security check for CRON_SECRET if we set it later
-        // const authHeader = request.headers.get('authorization');
-        // if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) { return new Response('Unauthorized', { status: 401 }); }
+        // Secure Cron Job
+        const authHeader = request.headers.get('authorization');
+        // Only enforce in production or if secret is set
+        if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+            return new Response('Unauthorized', { status: 401 });
+        }
 
         console.log('⏰ Cron Job Started: Hunt');
         const hunter = new PumpHunter();

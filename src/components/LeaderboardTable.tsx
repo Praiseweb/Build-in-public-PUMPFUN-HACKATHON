@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { Project } from '@/lib/types';
 import Link from 'next/link';
-import { ArrowUp, ArrowDown, ExternalLink, Twitter, MessageCircle } from 'lucide-react';
+import { ArrowUp, ArrowDown, ExternalLink, Twitter, MessageCircle, ThumbsUp, TriangleAlert } from 'lucide-react';
 
 interface LeaderboardTableProps {
     projects: Project[];
@@ -14,7 +15,38 @@ const formatMoney = (val: number) => {
     return `$${val.toFixed(2)}`;
 };
 
-export function LeaderboardTable({ projects }: LeaderboardTableProps) {
+export function LeaderboardTable({ projects: initialProjects }: LeaderboardTableProps) {
+    const [projects, setProjects] = useState(initialProjects);
+    const [voted, setVoted] = useState<Record<string, boolean>>({});
+
+    const handleVote = async (e: React.MouseEvent, projectId: string, type: 'upvote' | 'scam_alert') => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (voted[projectId]) return;
+
+        // Optimistic update
+        setProjects(prev => prev.map(p => {
+            if (p.id === projectId && type === 'upvote') {
+                return { ...p, community_votes: (p.community_votes || 0) + 1 };
+            }
+            return p;
+        }));
+
+        setVoted(prev => ({ ...prev, [projectId]: true }));
+
+        try {
+            await fetch('/api/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ projectId, voteType: type })
+            });
+        } catch (err) {
+            console.error('Vote failed:', err);
+            // Revert changes could happen here, but keeping it simple for now
+        }
+    };
+
     return (
         <div className="overflow-x-auto">
             <table className="w-full">
@@ -24,7 +56,7 @@ export function LeaderboardTable({ projects }: LeaderboardTableProps) {
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project</th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Market Cap</th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">24h</th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Votes</th>
+                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Vote</th>
                         <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
                         <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Links</th>
                     </tr>
@@ -76,8 +108,29 @@ export function LeaderboardTable({ projects }: LeaderboardTableProps) {
                                         {Math.abs(project.price_change_24h || 0).toFixed(2)}%
                                     </span>
                                 </td>
-                                <td className="px-4 py-4 text-right">
-                                    <span className="font-mono text-gray-300">{project.community_votes || 0}</span>
+                                <td className="px-4 py-4 text-center">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <button
+                                            onClick={(e) => handleVote(e, project.id, 'upvote')}
+                                            disabled={voted[project.id]}
+                                            className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors ${voted[project.id]
+                                                    ? 'bg-lime-500/20 text-lime-400 cursor-not-allowed'
+                                                    : 'bg-white/5 hover:bg-lime-500/20 text-gray-400 hover:text-lime-400'
+                                                }`}
+                                        >
+                                            <ThumbsUp size={12} />
+                                            <span>{project.community_votes || 0}</span>
+                                        </button>
+
+                                        <button
+                                            onClick={(e) => handleVote(e, project.id, 'scam_alert')}
+                                            disabled={voted[project.id]}
+                                            className="p-1 rounded-md bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-colors"
+                                            title="Report as Scam"
+                                        >
+                                            <TriangleAlert size={12} />
+                                        </button>
+                                    </div>
                                 </td>
                                 <td className="px-4 py-4 text-right">
                                     <span className="inline-flex items-center px-2 py-1 rounded-full bg-lime-500/20 text-lime-300 text-xs font-bold">

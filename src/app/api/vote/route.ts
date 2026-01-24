@@ -39,8 +39,12 @@ export async function POST(request: NextRequest) {
             request.headers.get('x-real-ip') ||
             'unknown';
 
-        // Simple hash for privacy (not cryptographically secure, but fine for this)
-        const voterIdentifier = Buffer.from(ip).toString('base64').slice(0, 20);
+        // Hash IP for privacy (one-way hash)
+        const ipSalt = process.env.IP_SALT || 'default-salt-change-me';
+        const voterIdentifier = require('crypto')
+            .createHash('sha256')
+            .update(ip + ipSalt)
+            .digest('hex');
 
         // Try to insert vote (will fail if duplicate due to unique constraint)
         const { data, error } = await supabaseAdmin
